@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GRIND">
+<meta name="theme-color" content="#d4a84b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>5-Week Grind</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #0e0e0e;
+  --off-black: #141414;
+  --card: #1a1a1a;
+  --card2: #202020;
+  --border: #272727;
+  --border2: #333;
+  --text: #ede9e1;
+  --text-dim: #777;
+  --text-mid: #aaa;
+  --gold: #d4a84b;
+  --gold-dim: #9a6f28;
+  --gold-glow: rgba(212,168,75,0.15);
+  --red: #c0392b;
+  --red-dim: rgba(192,57,43,0.15);
+  --blue: #2980b9;
+  --blue-dim: rgba(41,128,185,0.15);
+  --green: #27ae60;
+  --green-dim: rgba(39,174,96,0.15);
+  --purple: #8e44ad;
+  --purple-dim: rgba(142,68,173,0.15);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--black);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* ── LAYOUT ── */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  height: 100dvh;
+}
+
+#header {
+  background: var(--off-black);
+  border-bottom: 1px solid var(--border);
+  padding: calc(var(--safe-top) + 12px) 16px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  z-index: 10;
+}
+#header-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px;
+  letter-spacing: 3px;
+  color: var(--gold);
+  line-height: 1;
+}
+#header-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+}
+#header-date {
+  margin-left: auto;
+  text-align: right;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+#content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+#nav {
+  display: flex;
+  background: var(--off-black);
+  border-top: 1px solid var(--border);
+  padding-bottom: var(--safe-bottom);
+  flex-shrink: 0;
+}
+.nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 4px 8px;
+  cursor: pointer;
+  color: var(--text-dim);
+  transition: color 0.15s;
+  gap: 3px;
+  border: none;
+  background: none;
+  -webkit-appearance: none;
+}
+.nav-btn.active { color: var(--gold); }
+.nav-icon { font-size: 20px; line-height: 1; }
+.nav-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; }
+
+/* ── PAGES ── */
+.page { display: none; padding: 16px; padding-bottom: 24px; max-width: 600px; margin: 0 auto; }
+.page.active { display: block; }
+
+/* ── TYPOGRAPHY ── */
+.page-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px;
+  letter-spacing: 3px;
+  color: var(--gold);
+  line-height: 1;
+}
+.page-sub {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 4px;
+  margin-bottom: 18px;
+  line-height: 1.5;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s;
+}
+.card-header:active { background: rgba(255,255,255,0.03); }
+.card-body { display: none; border-top: 1px solid var(--border); }
+.card.open .card-body { display: block; }
+.card.open .chevron { transform: rotate(180deg); }
+.chevron { color: var(--text-dim); transition: transform 0.2s; font-size: 12px; margin-left: auto; flex-shrink: 0; }
+
+/* ── BADGES ── */
+.badge {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 10px;
+  letter-spacing: 2px;
+  padding: 3px 7px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.badge-s { background: var(--red-dim); color: #e74c3c; border: 1px solid rgba(192,57,43,0.3); }
+.badge-h { background: var(--blue-dim); color: #5dade2; border: 1px solid rgba(41,128,185,0.3); }
+.badge-r { background: var(--green-dim); color: #58d68d; border: 1px solid rgba(39,174,96,0.3); }
+.badge-l { background: var(--purple-dim); color: #bb8fce; border: 1px solid rgba(142,68,173,0.3); }
+
+.card-title { font-weight: 600; font-size: 15px; flex: 1; }
+.card-meta { font-size: 11px; color: var(--text-dim); font-family: 'DM Mono', monospace; }
+
+/* ── EXERCISE ROWS ── */
+.ex-section-label {
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  font-family: 'DM Mono', monospace;
+  padding: 12px 16px 6px;
+}
+.ex-item {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.ex-item:last-child { border-bottom: none; }
+.ex-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.ex-name { font-weight: 600; font-size: 14px; }
+.ex-note { font-size: 11px; color: var(--text-dim); margin-top: 2px; line-height: 1.4; }
+.ex-sets-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--gold);
+  background: var(--gold-glow);
+  padding: 3px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ── WEIGHT LOGGER ── */
+.weight-logger {
+  background: var(--card2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.wl-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.wl-label { font-size: 11px; color: var(--text-mid); font-family: 'DM Mono', monospace; }
+.wl-inputs {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.wl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: center;
+}
+.wl-field-label {
+  font-size: 9px;
+  color: var(--text-dim);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 1px;
+}
+.wl-input {
+  background: var(--black);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 14px;
+  padding: 7px 6px;
+  width: 64px;
+  text-align: center;
+  transition: border-color 0.15s;
+}
+.wl-input:focus { outline: none; border-color: var(--gold); }
+.wl-input.small { width: 48px; font-size: 13px; }
+.wl-log-btn {
+  background: var(--gold);
+  color: var(--black);
+  border: none;
+  border-radius: 6px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 14px;
+  letter-spacing: 1.5px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+  flex-shrink: 0;
+  align-self: flex-end;
+}
+.wl-log-btn:active { transform: scale(0.96); background: #c49535; }
+
+.wl-history {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.wl-hist-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  padding: 5px 8px;
+  background: rgba(255,255,255,0.03);
+  border-radius: 5px;
+}
+.wl-hist-date { color: var(--text-dim); font-family: 'DM Mono', monospace; font-size: 10px; flex-shrink: 0; }
+.wl-hist-weight { color: var(--gold); font-family: 'DM Mono', monospace; font-weight: 500; }
+.wl-hist-sets { color: var(--text-mid); font-size: 10px; flex: 1; }
+.wl-hist-pr {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #f39c12;
+  background: rgba(243,156,18,0.12);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+.wl-hist-del {
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0 2px;
+  transition: color 0.15s;
+}
+.wl-hist-del:active { color: var(--red); }
+.wl-no-history { font-size: 11px; color: var(--text-dim); font-style: italic; padding: 4px 0; }
+
+.rest-pill {
+  display: inline-block;
+  background: #252525;
+  color: var(--text-dim);
+  font-size: 10px;
+  font-family: 'DM Mono', monospace;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin: 10px 16px 4px;
+  letter-spacing: 1px;
+}
+.tip-box {
+  margin: 8px 16px 14px;
+  background: var(--gold-glow);
+  border: 1px solid rgba(212,168,75,0.2);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #c8b57a;
+}
+.tip-box strong { display: block; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 3px; font-family: 'DM Mono', monospace; }
+
+/* ── TODAY BANNER ── */
+.today-banner {
+  background: linear-gradient(135deg, rgba(212,168,75,0.12), rgba(212,168,75,0.04));
+  border: 1px solid rgba(212,168,75,0.3);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.today-icon { font-size: 28px; }
+.today-day { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 2px; color: var(--gold); }
+.today-focus { font-size: 12px; color: var(--text-mid); margin-top: 2px; }
+.today-action {
+  margin-left: auto;
+  background: var(--gold);
+  color: var(--black);
+  border: none;
+  border-radius: 6px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  padding: 8px 14px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.today-action:active { background: #c49535; }
+
+/* ── SCHEDULE STRIP ── */
+.schedule-strip {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.sched-title { font-size: 9px; letter-spacing: 2px; color: var(--text-dim); font-family: 'DM Mono', monospace; margin-bottom: 10px; text-transform: uppercase; }
+.sched-row { display: flex; align-items: center; gap: 10px; font-size: 12px; margin-bottom: 7px; }
+.sched-row:last-child { margin-bottom: 0; }
+.sched-time { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--gold); width: 68px; flex-shrink: 0; }
+.sched-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.dot-food { background: var(--gold); }
+.dot-work { background: #444; }
+.dot-gym { background: var(--red); }
+.dot-sleep { background: var(--blue); }
+.sched-text { color: var(--text-mid); font-size: 12px; }
+
+/* ── NUTRITION PAGE ── */
+.toggle-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.toggle-btn {
+  flex: 1;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  border-radius: 6px;
+  padding: 9px 8px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: all 0.15s;
+  text-align: center;
+}
+.toggle-btn.active { background: var(--gold); color: var(--black); border-color: var(--gold); font-weight: 700; }
+
+.macro-grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.macro-box {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 6px;
+  text-align: center;
+}
+.macro-num { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: var(--gold); line-height: 1; }
+.macro-unit { font-size: 8px; color: var(--text-dim); font-family: 'DM Mono', monospace; letter-spacing: 1px; }
+.macro-lbl { font-size: 9px; color: var(--text-dim); margin-top: 2px; }
+
+.meal-time-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--gold); width: 68px; flex-shrink: 0; }
+.meal-name { font-weight: 600; font-size: 14px; flex: 1; }
+.meal-cal { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-dim); }
+
+.food-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  gap: 10px;
+  font-size: 13px;
+}
+.food-row:last-child { border-bottom: none; }
+.food-macros { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text-dim); text-align: right; line-height: 1.5; flex-shrink: 0; }
+.food-note { font-size: 11px; color: var(--text-dim); margin-top: 3px; line-height: 1.4; padding: 0 16px 10px; }
+
+.gym-block {
+  background: var(--red-dim);
+  border: 1px solid rgba(192,57,43,0.25);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gym-block-icon { font-size: 22px; }
+.gym-block-title { font-family: 'Bebas Neue', sans-serif; font-size: 15px; letter-spacing: 2px; color: #e74c3c; }
+.gym-block-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+.highlight-chip {
+  display: inline-block;
+  background: var(--gold-glow);
+  border: 1px solid rgba(212,168,75,0.25);
+  color: var(--gold);
+  font-size: 9px;
+  font-family: 'DM Mono', monospace;
+  padding: 2px 7px;
+  border-radius: 20px;
+  letter-spacing: 1px;
+  margin: 8px 16px 4px;
+  text-transform: uppercase;
+}
+
+/* ── PROGRESS PAGE ── */
+.prog-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.prog-tab {
+  flex: 1;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  border-radius: 6px;
+  padding: 8px 4px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: all 0.15s;
+  text-align: center;
+  text-transform: uppercase;
+}
+.prog-tab.active { background: var(--gold); color: var(--black); border-color: var(--gold); }
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.stat-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+}
+.stat-label { font-size: 10px; color: var(--text-dim); font-family: 'DM Mono', monospace; letter-spacing: 1px; margin-bottom: 4px; }
+.stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--gold); line-height: 1; }
+.stat-unit { font-size: 11px; color: var(--text-dim); }
+.stat-change { font-size: 11px; margin-top: 3px; }
+.stat-up { color: var(--green); }
+.stat-down { color: var(--red); }
+
+/* BODYWEIGHT TRACKER */
+.bw-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  margin-bottom: 14px;
+}
+.bw-field { flex: 1; }
+.bw-field label { display: block; font-size: 10px; color: var(--text-dim); font-family: 'DM Mono', monospace; letter-spacing: 1px; margin-bottom: 5px; }
+.bw-input {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 16px;
+  padding: 10px 12px;
+  transition: border-color 0.15s;
+}
+.bw-input:focus { outline: none; border-color: var(--gold); }
+.bw-add-btn {
+  background: var(--gold);
+  color: var(--black);
+  border: none;
+  border-radius: 6px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px;
+  letter-spacing: 2px;
+  padding: 10px 18px;
+  cursor: pointer;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+.bw-add-btn:active { background: #c49535; }
+
+/* MINI CHART */
+.mini-chart {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.mini-chart-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+.chart-canvas-wrap { position: relative; height: 120px; }
+canvas.chart { width: 100% !important; height: 100% !important; }
+
+/* LIFT HISTORY CHART */
+.lift-select-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.lift-chip {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: all 0.15s;
+}
+.lift-chip.active { background: var(--gold); color: var(--black); border-color: var(--gold); }
+
+/* HISTORY TABLE */
+.hist-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.hist-table th {
+  text-align: left;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.hist-table td {
+  padding: 8px 8px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.hist-table tr:last-child td { border-bottom: none; }
+.hist-table .pr-badge {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #f39c12;
+  background: rgba(243,156,18,0.12);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+.hist-empty { text-align: center; color: var(--text-dim); font-size: 12px; padding: 20px; font-style: italic; }
+
+/* ── TIPS PAGE ── */
+.tip-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 10px;
+}
+.tip-card h3 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  letter-spacing: 2px;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.tip-card p, .tip-card li { font-size: 13px; line-height: 1.7; color: #ccc; }
+.tip-card ul { padding-left: 16px; }
+.tip-card li { margin-bottom: 4px; }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed;
+  bottom: calc(70px + var(--safe-bottom) + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--card2);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  font-size: 13px;
+  padding: 10px 18px;
+  border-radius: 20px;
+  opacity: 0;
+  transition: all 0.25s;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 999;
+  font-family: 'DM Mono', monospace;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── MODAL ── */
+#modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 500;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+#modal-overlay.open { display: flex; }
+#modal {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 16px 16px 0 0;
+  padding: 20px 20px calc(20px + var(--safe-bottom));
+  width: 100%;
+  max-width: 600px;
+  max-height: 85vh;
+  overflow-y: auto;
+  animation: slideUp 0.25s ease;
+}
+@keyframes slideUp { from { transform: translateY(40px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+#modal-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px;
+  letter-spacing: 2px;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+.modal-close {
+  position: absolute;
+  top: 16px; right: 20px;
+  background: none; border: none;
+  color: var(--text-dim);
+  font-size: 22px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* ── SUPPLEMENTS SECTION ── */
+.supp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.supp-box {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.supp-name { font-weight: 600; font-size: 13px; }
+.supp-dose { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--gold); }
+.supp-timing { font-size: 11px; color: var(--text-dim); }
+
+/* ── WEEK NAV ── */
+.week-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.week-nav-btn {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  width: 34px;
+  height: 34px;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.week-nav-btn:active { background: var(--border); }
+.week-nav-label {
+  flex: 1;
+  text-align: center;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: var(--gold);
+}
+
+/* ── PR ANIMATION ── */
+@keyframes prPop {
+  0% { transform: scale(0.5); opacity: 0; }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.pr-pop { animation: prPop 0.4s ease forwards; }
+
+/* ── STREAK DISPLAY ── */
+.streak-bar {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+.streak-day {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  transition: background 0.3s;
+}
+.streak-day.done { background: var(--gold); }
+.streak-day.today { background: var(--green); }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="header">
+    <div>
+      <div id="header-logo">⚡ GRIND</div>
+      <div id="header-sub">5'7" · 150 LBS · RECOMP</div>
+    </div>
+    <div id="header-date"></div>
+  </div>
+
+  <div id="content">
+
+    <!-- ══════════════ TODAY PAGE ══════════════ -->
+    <div class="page active" id="page-today">
+      <div class="page-title">TODAY</div>
+      <div class="page-sub" id="today-sub">Your daily overview</div>
+
+      <div id="today-banner-wrap"></div>
+
+      <div class="schedule-strip">
+        <div class="sched-title">Daily Rhythm — Training Days</div>
+        <div class="sched-row"><div class="sched-time">7:00 AM</div><div class="sched-dot dot-food"></div><div class="sched-text">Breakfast — protein + moderate carbs</div></div>
+        <div class="sched-row"><div class="sched-time">9:00–5:00</div><div class="sched-dot dot-work"></div><div class="sched-text">Work — light eating, protein focus</div></div>
+        <div class="sched-row"><div class="sched-time">12:30 PM</div><div class="sched-dot dot-food"></div><div class="sched-text">Lunch — biggest carb meal of the day</div></div>
+        <div class="sched-row"><div class="sched-time">4:00 PM</div><div class="sched-dot dot-food"></div><div class="sched-text">Pre-workout snack — carbs + light protein</div></div>
+        <div class="sched-row"><div class="sched-time">6:00 PM</div><div class="sched-dot dot-gym"></div><div class="sched-text">Train (6:00–7:15 PM)</div></div>
+        <div class="sched-row"><div class="sched-time">7:30 PM</div><div class="sched-dot dot-food"></div><div class="sched-text">Post-workout dinner — protein + carbs</div></div>
+        <div class="sched-row"><div class="sched-time">9:30 PM</div><div class="sched-dot dot-food"></div><div class="sched-text">Casein snack before bed</div></div>
+        <div class="sched-row"><div class="sched-time">10:30 PM</div><div class="sched-dot dot-sleep"></div><div class="sched-text">Lights out — 7.5–8 hrs minimum</div></div>
+      </div>
+
+      <!-- Streak -->
+      <div class="card" style="padding:14px 16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:var(--gold);">WORKOUT STREAK</div>
+          <div id="streak-count" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text-dim);"></div>
+        </div>
+        <div class="streak-bar" id="streak-bar"></div>
+        <div style="font-size:11px;color:var(--text-dim);margin-top:6px;" id="streak-msg"></div>
+      </div>
+
+      <!-- Supplements reminder -->
+      <div class="card" style="padding:14px 16px;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:var(--gold);margin-bottom:10px;">DAILY SUPPLEMENTS</div>
+        <div class="supp-grid">
+          <div class="supp-box"><div class="supp-name">Creatine</div><div class="supp-dose">5g</div><div class="supp-timing">Pre-workout / same time rest days</div></div>
+          <div class="supp-box"><div class="supp-name">Caffeine</div><div class="supp-dose">200–300mg</div><div class="supp-timing">45–60 min pre-workout</div></div>
+          <div class="supp-box"><div class="supp-name">Vitamin D3</div><div class="supp-dose">3,000 IU + K2</div><div class="supp-timing">With any meal</div></div>
+          <div class="supp-box"><div class="supp-name">Magnesium</div><div class="supp-dose">300–400mg</div><div class="supp-timing">Glycinate, before bed</div></div>
+          <div class="supp-box"><div class="supp-name">Fish Oil</div><div class="supp-dose">2–3g EPA/DHA</div><div class="supp-timing">With a meal</div></div>
+          <div class="supp-box"><div class="supp-name">Citrulline</div><div class="supp-dose">6–8g</div><div class="supp-timing">30 min pre-workout</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ WORKOUTS PAGE ══════════════ -->
+    <div class="page" id="page-workouts">
+      <div class="page-title">WORKOUTS</div>
+      <div class="page-sub">Tap any day to expand. Log your weights after each set.</div>
+      <div id="workout-cards"></div>
+    </div>
+
+    <!-- ══════════════ NUTRITION PAGE ══════════════ -->
+    <div class="page" id="page-nutrition">
+      <div class="page-title">NUTRITION</div>
+      <div class="page-sub">Adjusted for sedentary desk job + evening training.</div>
+
+      <div class="toggle-row">
+        <div class="toggle-btn active" onclick="showNutr('training',this)">TRAINING DAY</div>
+        <div class="toggle-btn" onclick="showNutr('rest',this)">REST DAY</div>
+      </div>
+
+      <!-- TRAINING DAY -->
+      <div id="nutr-training">
+        <div class="macro-grid">
+          <div class="macro-box"><div class="macro-num">2100</div><div class="macro-unit">KCAL</div><div class="macro-lbl">Calories</div></div>
+          <div class="macro-box"><div class="macro-num">160</div><div class="macro-unit">G</div><div class="macro-lbl">Protein</div></div>
+          <div class="macro-box"><div class="macro-num">200</div><div class="macro-unit">G</div><div class="macro-lbl">Carbs</div></div>
+          <div class="macro-box"><div class="macro-num">60</div><div class="macro-unit">G</div><div class="macro-lbl">Fat</div></div>
+        </div>
+        <div id="meals-training"></div>
+      </div>
+
+      <!-- REST DAY -->
+      <div id="nutr-rest" style="display:none">
+        <div class="macro-grid">
+          <div class="macro-box"><div class="macro-num">1850</div><div class="macro-unit">KCAL</div><div class="macro-lbl">Calories</div></div>
+          <div class="macro-box"><div class="macro-num">155</div><div class="macro-unit">G</div><div class="macro-lbl">Protein</div></div>
+          <div class="macro-box"><div class="macro-num">160</div><div class="macro-unit">G</div><div class="macro-lbl">Carbs</div></div>
+          <div class="macro-box"><div class="macro-num">55</div><div class="macro-unit">G</div><div class="macro-lbl">Fat</div></div>
+        </div>
+        <div id="meals-rest"></div>
+      </div>
+    </div>
+
+    <!-- ══════════════ PROGRESS PAGE ══════════════ -->
+    <div class="page" id="page-progress">
+      <div class="page-title">PROGRESS</div>
+      <div class="page-sub">Track your bodyweight and lift history indefinitely.</div>
+
+      <div class="prog-tabs">
+        <div class="prog-tab active" onclick="showProgTab('body',this)">BODY</div>
+        <div class="prog-tab" onclick="showProgTab('lifts',this)">LIFTS</div>
+        <div class="prog-tab" onclick="showProgTab('prs',this)">PRs</div>
+      </div>
+
+      <!-- BODY TAB -->
+      <div id="prog-body">
+        <div class="bw-input-row">
+          <div class="bw-field">
+            <label>WEIGHT (LBS)</label>
+            <input class="bw-input" id="bw-input" type="number" step="0.1" placeholder="150.0" inputmode="decimal">
+          </div>
+          <button class="bw-add-btn" onclick="logBodyweight()">LOG</button>
+        </div>
+        <div class="mini-chart" id="bw-chart-wrap">
+          <div class="mini-chart-title">BODYWEIGHT TREND</div>
+          <div class="chart-canvas-wrap"><canvas id="bw-chart"></canvas></div>
+        </div>
+        <div class="card" id="bw-history-card">
+          <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-title">Weight History</div>
+            <div class="chevron">▼</div>
+          </div>
+          <div class="card-body" style="padding:0;">
+            <table class="hist-table" id="bw-hist-table">
+              <thead><tr><th>Date</th><th>Weight</th><th>Change</th><th></th></tr></thead>
+              <tbody id="bw-hist-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIFTS TAB -->
+      <div id="prog-lifts" style="display:none">
+        <div class="lift-select-row" id="lift-chips"></div>
+        <div class="mini-chart" id="lift-chart-wrap">
+          <div class="mini-chart-title" id="lift-chart-title">SELECT A LIFT</div>
+          <div class="chart-canvas-wrap"><canvas id="lift-chart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-title" id="lift-hist-label">Lift History</div>
+            <div class="chevron">▼</div>
+          </div>
+          <div class="card-body" style="padding:0;">
+            <table class="hist-table">
+              <thead><tr><th>Date</th><th>Exercise</th><th>Weight</th><th>Sets×Reps</th><th></th></tr></thead>
+              <tbody id="lift-hist-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRs TAB -->
+      <div id="prog-prs" style="display:none">
+        <div id="pr-grid" class="stat-grid"></div>
+        <div style="font-size:12px;color:var(--text-dim);text-align:center;padding:8px 0;" id="pr-hint">PRs are automatically detected when you log weights in the Workouts tab.</div>
+      </div>
+    </div>
+
+    <!-- ══════════════ TIPS PAGE ══════════════ -->
+    <div class="page" id="page-tips">
+      <div class="page-title">TIPS</div>
+      <div class="page-sub">The non-negotiables that actually move the needle.</div>
+
+      <div class="tip-card">
+        <h3>DESK JOB ADJUSTMENTS</h3>
+        <ul>
+          <li>Stand up and walk 5 min every hour — helps insulin sensitivity and keeps metabolism from bottoming out</li>
+          <li>Don't eat a huge lunch then sit for 5 hours — you'll feel groggy by the gym</li>
+          <li>Do a 5-min bike warmup before squatting — hips and hamstrings are tight from sitting all day</li>
+          <li>Face pulls on Pull day undo the forward shoulder posture from staring at a screen</li>
+        </ul>
+      </div>
+      <div class="tip-card">
+        <h3>PROTEIN IS THE JOB</h3>
+        <p>Hit 155–165g every day — training and rest days. If you only track one thing, make it this. The company card means zero excuse not to order protein-heavy meals. Eggs at breakfast, chicken or fish at lunch and dinner, cottage cheese at night.</p>
+      </div>
+      <div class="tip-card">
+        <h3>SLEEP IS TRAINING</h3>
+        <p>Visceral fat is tightly linked to cortisol, and cortisol spikes with bad sleep. You're away from home distractions — use that advantage. 7.5–8 hours is part of the program. More sleep = stronger lifts + faster fat loss.</p>
+      </div>
+      <div class="tip-card">
+        <h3>EVENING TRAINING EDGE</h3>
+        <p>Body temperature and neural drive naturally peak in the late afternoon. You'll feel stronger at 6 PM than 6 AM. Don't hold back on your main lifts — that's your prime window.</p>
+      </div>
+      <div class="tip-card">
+        <h3>PROGRESSIVE OVERLOAD</h3>
+        <p>Every week try to add weight or add a rep. Even 2.5 lbs matters. The weight logger in the Workouts tab tracks this automatically and flags new PRs. That's the whole game.</p>
+      </div>
+      <div class="tip-card">
+        <h3>ALCOHOL</h3>
+        <p>1–2 drinks on a weekend is fine. But alcohol suppresses testosterone, spikes cortisol, disrupts sleep quality, and adds empty calories. Never the night before a heavy training day.</p>
+      </div>
+      <div class="tip-card">
+        <h3>ORDERING SMART ON THE COMPANY CARD</h3>
+        <ul>
+          <li>Always anchor the order around a protein source — chicken, fish, steak, eggs</li>
+          <li>Sauces and dressings on the side</li>
+          <li>Swap fries for rice or a side salad</li>
+          <li>Post-workout dinner — order something real, not a sad salad</li>
+          <li>Keep cottage cheese and Greek yogurt at the hotel for nightly snacks</li>
+        </ul>
+      </div>
+      <div class="tip-card">
+        <h3>RECOMP REALITY CHECK</h3>
+        <p>At 5'7" / 150 lbs you're in the sweet spot for recomp — intermediate experience, some body fat to lose, high protein diet. At a ~200-300 cal deficit with 160g protein, muscle protein synthesis isn't significantly blunted. You'll come out leaner AND stronger. Trust the process.</p>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+
+  <nav id="nav">
+    <button class="nav-btn active" onclick="showPage('today',this)"><div class="nav-icon">🏠</div><div class="nav-label">Today</div></button>
+    <button class="nav-btn" onclick="showPage('workouts',this)"><div class="nav-icon">🏋️</div><div class="nav-label">Workouts</div></button>
+    <button class="nav-btn" onclick="showPage('nutrition',this)"><div class="nav-icon">🍗</div><div class="nav-label">Nutrition</div></button>
+    <button class="nav-btn" onclick="showPage('progress',this)"><div class="nav-icon">📈</div><div class="nav-label">Progress</div></button>
+    <button class="nav-btn" onclick="showPage('tips',this)"><div class="nav-icon">💡</div><div class="nav-label">Tips</div></button>
+  </nav>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════
+
+const WORKOUTS = [
+  {
+    id: 'mon', day: 'MON', title: 'Upper Body', badge: 'STRENGTH', badgeClass: 'badge-s', duration: '~55 min',
+    sections: [
+      { label: 'COMPOUND MOVEMENTS', exercises: [
+        { id: 'bench', name: 'Barbell Bench Press', note: 'Drive feet into floor, stay tight. Beat last week.', sets: '4 × 4–6' },
+        { id: 'row', name: 'Barbell Row (Pronated)', note: 'Hinge to ~45°, pull to lower chest. Control the eccentric.', sets: '4 × 4–6' },
+        { id: 'ohp', name: 'Overhead Press (Barbell)', note: 'Strict press, no leg drive. Bar path slightly back at top.', sets: '3 × 5–6' },
+      ]},
+      { label: 'ACCESSORY', exercises: [
+        { id: 'pullup', name: 'Weighted Pull-Ups', note: 'Dip belt or DB between feet. Full ROM.', sets: '3 × 4–6' },
+        { id: 'hammer', name: 'DB Hammer Curls', note: 'Supinate at top. No swinging. Full extension at bottom.', sets: '3 × 8–10' },
+        { id: 'pushdown', name: 'Cable Tricep Pushdowns', note: 'Elbows pinned. Hard squeeze at the bottom.', sets: '3 × 10–12' },
+      ]},
+    ],
+    rest: '⏱ REST: 2.5–3 min compounds · 60–90s accessories',
+    tip: { title: 'PROGRESSIVE OVERLOAD RULE', body: 'Add weight when you hit the top rep range across all sets for 2 workouts in a row. Even 2.5 lbs counts.' }
+  },
+  {
+    id: 'tue', day: 'TUE', title: 'Lower Body', badge: 'STRENGTH', badgeClass: 'badge-s', duration: '~60 min',
+    sections: [
+      { label: 'MAIN LIFTS', exercises: [
+        { id: 'squat', name: 'Back Squat', note: 'Hit depth. Brace hard. Bar stays over mid-foot.', sets: '4 × 4–6' },
+        { id: 'rdl', name: 'Romanian Deadlift', note: 'Push hips back, soft knee bend. Feel the hamstring stretch.', sets: '3 × 5–6' },
+      ]},
+      { label: 'ACCESSORY', exercises: [
+        { id: 'legpress', name: 'Leg Press', note: 'Full range. Don\'t lock out at top. Feet shoulder-width.', sets: '3 × 8–10' },
+        { id: 'legcurl', name: 'Seated Leg Curl', note: 'Full extension to full curl. Own the negative — 2–3s down.', sets: '3 × 10–12' },
+        { id: 'calf_stand', name: 'Standing Calf Raises', note: 'Pause at bottom for stretch. Full ROM every rep.', sets: '4 × 12–15' },
+      ]},
+    ],
+    rest: '⏱ REST: 3 min squat/RDL · 90s accessories',
+    tip: { title: 'DESK DAY TIP', body: 'Do a 5-min bike warmup before squatting — hips and hamstrings are tight from sitting all day.' }
+  },
+  {
+    id: 'wed', day: 'WED', title: 'Push', badge: 'HYPERTROPHY', badgeClass: 'badge-h', duration: '~50 min',
+    sections: [
+      { label: 'CHEST', exercises: [
+        { id: 'incline_db', name: 'Incline DB Press', note: '~30° incline. Elbows slightly tucked. Deep stretch at bottom.', sets: '4 × 10–12' },
+        { id: 'cable_fly', name: 'Cable Fly (Low to High)', note: 'Constant tension throughout. Squeeze hard at the top.', sets: '3 × 12–15' },
+      ]},
+      { label: 'SHOULDERS', exercises: [
+        { id: 'lateral', name: 'DB Lateral Raises', note: 'Slight lean forward, lead with elbows. Zero momentum.', sets: '4 × 15–20' },
+        { id: 'front_raise', name: 'DB Front Raises', note: 'Alternate arms. Control the lowering phase.', sets: '3 × 12–15' },
+      ]},
+      { label: 'TRICEPS', exercises: [
+        { id: 'overhead_tri', name: 'Overhead Tricep Extension (Cable)', note: 'Full stretch overhead. Long head emphasis.', sets: '3 × 12–15' },
+        { id: 'cgbench', name: 'Close-Grip Bench Press', note: 'Hands ~shoulder-width. Full lockout. Controlled descent.', sets: '3 × 10–12' },
+      ]},
+    ],
+    rest: '⏱ REST: 60–75s throughout',
+    tip: null
+  },
+  {
+    id: 'thu', day: 'THU', title: 'Pull', badge: 'HYPERTROPHY', badgeClass: 'badge-h', duration: '~50 min',
+    sections: [
+      { label: 'BACK — WIDTH', exercises: [
+        { id: 'pulldown', name: 'Lat Pulldown (Wide Grip)', note: 'Pull to upper chest. Lean back slightly. Full stretch at top.', sets: '4 × 10–12' },
+        { id: 'straight_arm', name: 'Straight Arm Pulldown', note: 'Arms mostly straight. Feel the lat stretch at the top.', sets: '3 × 12–15' },
+      ]},
+      { label: 'BACK — THICKNESS', exercises: [
+        { id: 'cable_row', name: 'Seated Cable Row (Close Grip)', note: 'Sit tall. Pull to belly button. Squeeze shoulder blades.', sets: '4 × 10–12' },
+        { id: 'facepull', name: 'Face Pulls (Cable)', note: 'Pull to forehead, elbows high and wide. Non-negotiable for shoulder health.', sets: '3 × 15–20' },
+      ]},
+      { label: 'BICEPS', exercises: [
+        { id: 'ez_curl', name: 'EZ Bar Curl', note: 'Controlled. Elbows slightly in front of torso at the top.', sets: '3 × 10–12' },
+        { id: 'incline_curl', name: 'Incline DB Curl', note: 'Lie back on 45° bench. Long head stretch. No swinging.', sets: '3 × 10–12' },
+      ]},
+    ],
+    rest: '⏱ REST: 60–75s throughout',
+    tip: { title: 'DESK JOB BONUS', body: 'Face pulls pull your shoulders back and counteract forward rounding from screen time. Never skip them.' }
+  },
+  {
+    id: 'fri', day: 'FRI', title: 'Legs', badge: 'HYPERTROPHY', badgeClass: 'badge-l', duration: '~55 min',
+    sections: [
+      { label: 'QUADS', exercises: [
+        { id: 'hack_squat', name: 'Hack Squat', note: 'Feet low on platform, toes slightly out. Full depth.', sets: '4 × 10–12' },
+        { id: 'leg_ext', name: 'Leg Extension', note: 'Pause 1s at top. No swinging. Terminal extension is the money rep.', sets: '3 × 15–20' },
+      ]},
+      { label: 'HAMSTRINGS / GLUTES', exercises: [
+        { id: 'lunge', name: 'Walking Lunges (DB)', note: 'Long stride. Back knee near floor. Chest stays up.', sets: '3 × 12/leg' },
+        { id: 'lying_curl', name: 'Lying Leg Curl', note: 'Full ROM. Pause at peak. 2–3s negative every rep.', sets: '4 × 12–15' },
+      ]},
+      { label: 'CALVES', exercises: [
+        { id: 'calf_seat', name: 'Seated Calf Raise', note: 'Soleus emphasis. Full stretch at bottom. Slow tempo.', sets: '4 × 15–20' },
+      ]},
+    ],
+    rest: '⏱ REST: 75–90s throughout',
+    tip: null
+  },
+  {
+    id: 'rest', day: 'SAT/SUN', title: 'Active Recovery', badge: 'REST', badgeClass: 'badge-r', duration: 'Optional',
+    sections: [
+      { label: 'OPTIONAL CARDIO', exercises: [
+        { id: 'incline_walk', name: 'Incline Treadmill Walk', note: '10–12% incline, 3.0–3.5 mph. Zone 2 — hold a full conversation.', sets: '20–30 min' },
+        { id: 'bike_easy', name: 'Stationary Bike (Easy)', note: 'Low resistance. Flushes leg soreness without taxing recovery.', sets: '20–25 min' },
+      ]},
+    ],
+    rest: null,
+    tip: { title: 'REST DAY PRIORITY', body: 'Sleep 7.5–8 hrs. Hit your protein. Don\'t stress if you skip cardio — full rest is just as valid. Show up Monday recovered.' }
+  },
+];
+
+const MEALS_TRAINING = [
+  { time: '7:00 AM', name: '🍳 Breakfast', cal: '~480 cal', foods: [
+    { name: '3 whole eggs + 3 egg whites, scrambled', macros: '30g P · 1g C · 14g F' },
+    { name: '½ cup oats (dry) + small banana', macros: '6g P · 50g C · 3g F' },
+    { name: 'Black coffee', macros: '—' },
+  ], note: 'Keep this moderate — you\'re sitting at a desk for the next 5 hours. Don\'t overload carbs in the morning.' },
+  { time: '12:30 PM', name: '🍗 Lunch — Biggest Carb Meal', cal: '~620 cal', chip: '⚡ FUEL FOR TONIGHT\'S SESSION', foods: [
+    { name: '8 oz grilled chicken breast', macros: '55g P · 0g C · 7g F' },
+    { name: '1.5 cups white rice (cooked)', macros: '6g P · 66g C · 0g F' },
+    { name: 'Roasted vegetables + light olive oil', macros: '3g P · 10g C · 5g F' },
+  ], note: 'This is your biggest carb meal. The rice will be glycogen by 6 PM when you\'re lifting. Don\'t skip.' },
+  { time: '4:00 PM', name: '⚡ Pre-Workout Snack', cal: '~220 cal', chip: 'EAT 90 MIN BEFORE THE GYM', foods: [
+    { name: 'Greek yogurt (plain, low-fat) — ¾ cup', macros: '15g P · 7g C · 0g F' },
+    { name: '1 medium apple or banana', macros: '0g P · 25g C · 0g F' },
+  ], note: 'Fast carbs + light protein. Don\'t eat anything heavy — you want fuel, not a full stomach under the bar.' },
+  { type: 'gym', time: '6:00–7:15 PM', title: 'TRAIN', sub: 'Sip water throughout. Optional electrolytes if sweating hard.' },
+  { time: '7:30 PM', name: '🥩 Post-Workout Dinner', cal: '~640 cal', chip: 'EAT WITHIN 60 MIN POST-WORKOUT', foods: [
+    { name: '8 oz salmon, sirloin, or lean ground beef', macros: '50g P · 0g C · 18g F' },
+    { name: '1 cup white rice or medium sweet potato', macros: '4g P · 45g C · 0g F' },
+    { name: 'Side salad — greens, olive oil + vinegar', macros: '2g P · 6g C · 7g F' },
+  ], note: 'Your muscle protein synthesis window is open. Get the protein and carbs in. This meal does real recovery work.' },
+  { time: '9:30 PM', name: '🌙 Before Bed', cal: '~150 cal', foods: [
+    { name: '1 cup low-fat cottage cheese', macros: '25g P · 8g C · 2g F' },
+  ], note: 'Casein — slow-digesting protein that feeds muscle for 6–8 hours overnight while you sleep.' },
+];
+
+const MEALS_REST = [
+  { time: '8:30 AM', name: '🍳 Breakfast', cal: '~480 cal', foods: [
+    { name: '3 whole eggs + 3 egg whites', macros: '30g P · 1g C · 14g F' },
+    { name: '½ cup oats + berries', macros: '6g P · 42g C · 3g F' },
+    { name: 'Black coffee', macros: '—' },
+  ], note: null },
+  { time: '12:30 PM', name: '🍗 Lunch', cal: '~550 cal', foods: [
+    { name: '7 oz grilled chicken or turkey breast', macros: '48g P · 0g C · 6g F' },
+    { name: '1 cup brown rice (cooked)', macros: '4g P · 45g C · 1g F' },
+    { name: 'Roasted or steamed vegetables', macros: '3g P · 15g C · 3g F' },
+  ], note: 'Carbs a bit lower today — no gym session to fuel. Keep protein high to protect muscle.' },
+  { time: '3:30 PM', name: '🥤 Afternoon Snack', cal: '~180 cal', foods: [
+    { name: 'Greek yogurt plain low-fat — ¾ cup', macros: '15g P · 7g C · 0g F' },
+    { name: 'Small handful of almonds or walnuts', macros: '5g P · 5g C · 10g F' },
+  ], note: null },
+  { time: '7:00 PM', name: '🥩 Dinner', cal: '~550 cal', foods: [
+    { name: '6 oz salmon or lean beef', macros: '40g P · 0g C · 16g F' },
+    { name: 'Large salad — greens, olive oil + vinegar', macros: '2g P · 10g C · 10g F' },
+    { name: '½ cup quinoa or small potato', macros: '4g P · 28g C · 2g F' },
+  ], note: 'Rest day dinner — slightly smaller. You\'re in maintenance mode tonight.' },
+  { time: '9:30 PM', name: '🌙 Before Bed', cal: '~150 cal', foods: [
+    { name: '1 cup low-fat cottage cheese', macros: '25g P · 8g C · 2g F' },
+  ], note: 'Same as training days. Casein overnight feeds muscle repair — don\'t skip it.' },
+];
+
+const DAY_MAP = { 0: 'rest', 1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'rest' };
+
+// ══════════════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════════════
+function save(key, val) { try { localStorage.setItem('grind_' + key, JSON.stringify(val)); } catch(e){} }
+function load(key, def) { try { const v = localStorage.getItem('grind_' + key); return v ? JSON.parse(v) : def; } catch(e){ return def; } }
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('content').scrollTop = 0;
+  if (id === 'progress') { refreshProgress(); }
+}
+
+function toggleCard(header) {
+  header.parentElement.classList.toggle('open');
+}
+
+// ══════════════════════════════════════════════
+// HEADER DATE
+// ══════════════════════════════════════════════
+function updateHeader() {
+  const now = new Date();
+  const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  document.getElementById('header-date').innerHTML =
+    days[now.getDay()] + '<br>' + months[now.getMonth()] + ' ' + now.getDate();
+}
+
+// ══════════════════════════════════════════════
+// TODAY PAGE
+// ══════════════════════════════════════════════
+function buildToday() {
+  const dow = new Date().getDay();
+  const wid = DAY_MAP[dow];
+  const workout = WORKOUTS.find(w => w.id === wid);
+  const wrap = document.getElementById('today-banner-wrap');
+  const sub = document.getElementById('today-sub');
+
+  if (workout) {
+    const isRest = workout.id === 'rest';
+    sub.textContent = isRest ? 'Rest & recover — you\'ve earned it.' : 'Today is a training day. Get after it.';
+    wrap.innerHTML = `
+      <div class="today-banner">
+        <div class="today-icon">${isRest ? '😴' : '🔥'}</div>
+        <div>
+          <div class="today-day">${workout.day} — ${workout.title}</div>
+          <div class="today-focus"><span class="badge ${workout.badgeClass}">${workout.badge}</span> &nbsp;${workout.duration}</div>
+        </div>
+        ${!isRest ? `<button class="today-action" onclick="showPage('workouts', document.querySelectorAll('.nav-btn')[1]); setTimeout(()=>{ const c=document.getElementById('card-${workout.id}'); if(c){c.classList.add('open'); c.scrollIntoView({behavior:'smooth',block:'start'}); }},200);">GO →</button>` : ''}
+      </div>`;
+  }
+
+  buildStreak();
+}
+
+function buildStreak() {
+  const logs = load('workout_logs', {});
+  const bar = document.getElementById('streak-bar');
+  const countEl = document.getElementById('streak-count');
+  const msgEl = document.getElementById('streak-msg');
+
+  bar.innerHTML = '';
+  let streak = 0;
+  const today = dateKey(new Date());
+
+  for (let i = 34; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const dk = dateKey(d);
+    const dow = d.getDay();
+    if (dow === 0 || dow === 6) continue; // skip weekends for streak display
+
+    const div = document.createElement('div');
+    div.className = 'streak-day';
+    if (dk === today) div.classList.add('today');
+    else if (logs[dk]) { div.classList.add('done'); streak++; }
+    bar.appendChild(div);
+  }
+
+  countEl.textContent = streak + ' training days logged';
+  msgEl.textContent = streak === 0 ? 'Log your first workout to start your streak.' :
+    streak < 5 ? 'Good start — keep the momentum going.' :
+    streak < 15 ? 'Solid consistency. Keep stacking days.' : '🔥 You\'re locked in. Don\'t break the chain.';
+}
+
+// ══════════════════════════════════════════════
+// WORKOUT CARDS
+// ══════════════════════════════════════════════
+function buildWorkoutCards() {
+  const container = document.getElementById('workout-cards');
+  container.innerHTML = '';
+  WORKOUTS.forEach(w => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.id = 'card-' + w.id;
+
+    let sectionsHTML = '';
+    w.sections.forEach(sec => {
+      sectionsHTML += `<div class="ex-section-label">${sec.label}</div>`;
+      sec.exercises.forEach(ex => {
+        sectionsHTML += buildExerciseItem(ex, w.id);
+      });
+    });
+
+    const restHTML = w.rest ? `<div class="rest-pill">${w.rest}</div>` : '';
+    const tipHTML = w.tip ? `<div class="tip-box"><strong>${w.tip.title}</strong>${w.tip.body}</div>` : '';
+
+    card.innerHTML = `
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="badge ${w.badgeClass}">${w.badge}</div>
+        <div class="card-title">${w.day} — ${w.title}</div>
+        <div class="card-meta">${w.duration}</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="card-body">
+        ${sectionsHTML}
+        ${restHTML}
+        ${tipHTML}
+      </div>`;
+
+    container.appendChild(card);
+  });
+}
+
+function buildExerciseItem(ex, dayId) {
+  const history = load('ex_' + ex.id, []);
+  const lastEntry = history.length ? history[history.length - 1] : null;
+  const pr = getPR(ex.id);
+
+  let histHTML = '';
+  const recent = history.slice(-3).reverse();
+  if (recent.length) {
+    histHTML = recent.map(h => {
+      const isPR = h.weight == pr;
+      return `<div class="wl-hist-row">
+        <div class="wl-hist-date">${h.date}</div>
+        <div class="wl-hist-weight">${h.weight} lbs</div>
+        <div class="wl-hist-sets">${h.sets}×${h.reps}</div>
+        ${isPR ? '<div class="wl-hist-pr pr-pop">PR</div>' : ''}
+        <div class="wl-hist-del" onclick="deleteExEntry('${ex.id}','${h.ts}')">✕</div>
+      </div>`;
+    }).join('');
+  } else {
+    histHTML = `<div class="wl-no-history">No entries yet — log your first set below.</div>`;
+  }
+
+  return `
+    <div class="ex-item">
+      <div class="ex-top">
+        <div>
+          <div class="ex-name">${ex.name}</div>
+          <div class="ex-note">${ex.note}</div>
+        </div>
+        <div class="ex-sets-badge">${ex.sets}</div>
+      </div>
+      <div class="weight-logger">
+        <div class="wl-top">
+          <div class="wl-label">LOG WEIGHT</div>
+          ${lastEntry ? `<div style="font-size:10px;color:var(--text-dim);font-family:'DM Mono',monospace;">Last: <span style="color:var(--gold)">${lastEntry.weight} lbs</span></div>` : ''}
+          ${pr ? `<div style="font-size:10px;color:#f39c12;font-family:'DM Mono',monospace;">PR: ${pr} lbs</div>` : ''}
+        </div>
+        <div class="wl-inputs">
+          <div class="wl-field">
+            <div class="wl-field-label">WEIGHT</div>
+            <input class="wl-input" id="w_${ex.id}" type="number" inputmode="decimal" step="2.5" placeholder="${lastEntry ? lastEntry.weight : '135'}">
+          </div>
+          <div class="wl-field">
+            <div class="wl-field-label">SETS</div>
+            <input class="wl-input small" id="s_${ex.id}" type="number" inputmode="numeric" placeholder="4">
+          </div>
+          <div class="wl-field">
+            <div class="wl-field-label">REPS</div>
+            <input class="wl-input small" id="r_${ex.id}" type="number" inputmode="numeric" placeholder="5">
+          </div>
+          <button class="wl-log-btn" onclick="logExercise('${ex.id}','${ex.name}','${dayId}')">LOG</button>
+        </div>
+        <div class="wl-history" id="hist_${ex.id}">${histHTML}</div>
+      </div>
+    </div>`;
+}
+
+function logExercise(exId, exName, dayId) {
+  const wEl = document.getElementById('w_' + exId);
+  const sEl = document.getElementById('s_' + exId);
+  const rEl = document.getElementById('r_' + exId);
+  const w = parseFloat(wEl.value);
+  const s = parseInt(sEl.value) || 3;
+  const r = parseInt(rEl.value) || 5;
+
+  if (!w || w <= 0) { showToast('Enter a weight first'); return; }
+
+  const history = load('ex_' + exId, []);
+  const pr = getPR(exId);
+  const ts = Date.now();
+  const entry = { weight: w, sets: s, reps: r, date: shortDate(), day: dayId, ts };
+  history.push(entry);
+  save('ex_' + exId, history);
+
+  // Log workout day
+  const logs = load('workout_logs', {});
+  logs[dateKey(new Date())] = true;
+  save('workout_logs', logs);
+
+  const isNewPR = !pr || w > pr;
+  if (isNewPR) {
+    showToast('🏆 NEW PR! ' + w + ' lbs on ' + exName);
+  } else {
+    showToast('✓ Logged ' + w + ' lbs — ' + s + '×' + r);
+  }
+
+  wEl.value = '';
+  sEl.value = '';
+  rEl.value = '';
+
+  // Refresh history display
+  const histContainer = document.getElementById('hist_' + exId);
+  if (histContainer) {
+    const newPR = getPR(exId);
+    const recent = history.slice(-3).reverse();
+    histContainer.innerHTML = recent.map(h => {
+      const isPR = h.weight == newPR;
+      return `<div class="wl-hist-row">
+        <div class="wl-hist-date">${h.date}</div>
+        <div class="wl-hist-weight">${h.weight} lbs</div>
+        <div class="wl-hist-sets">${h.sets}×${h.reps}</div>
+        ${isPR ? '<div class="wl-hist-pr pr-pop">PR</div>' : ''}
+        <div class="wl-hist-del" onclick="deleteExEntry('${exId}','${h.ts}')">✕</div>
+      </div>`;
+    }).join('');
+
+    // Update last/PR labels
+    const wlTop = histContainer.closest('.weight-logger').querySelector('.wl-top');
+    const lastSpan = wlTop.querySelector('span');
+    if (lastSpan) lastSpan.textContent = w + ' lbs';
+  }
+
+  buildStreak();
+}
+
+function deleteExEntry(exId, ts) {
+  const history = load('ex_' + exId, []);
+  const updated = history.filter(h => h.ts != ts);
+  save('ex_' + exId, updated);
+  // Rebuild that exercise's history
+  const histContainer = document.getElementById('hist_' + exId);
+  if (histContainer) {
+    const pr = getPR(exId, updated);
+    const recent = updated.slice(-3).reverse();
+    histContainer.innerHTML = recent.length ? recent.map(h => {
+      const isPR = h.weight == pr;
+      return `<div class="wl-hist-row">
+        <div class="wl-hist-date">${h.date}</div>
+        <div class="wl-hist-weight">${h.weight} lbs</div>
+        <div class="wl-hist-sets">${h.sets}×${h.reps}</div>
+        ${isPR ? '<div class="wl-hist-pr">PR</div>' : ''}
+        <div class="wl-hist-del" onclick="deleteExEntry('${exId}','${h.ts}')">✕</div>
+      </div>`;
+    }).join('') : `<div class="wl-no-history">No entries yet.</div>`;
+  }
+  showToast('Entry deleted');
+}
+
+function getPR(exId, hist) {
+  const h = hist || load('ex_' + exId, []);
+  if (!h.length) return null;
+  return Math.max(...h.map(e => e.weight));
+}
+
+// ══════════════════════════════════════════════
+// NUTRITION
+// ══════════════════════════════════════════════
+function buildNutrition() {
+  renderMeals('meals-training', MEALS_TRAINING);
+  renderMeals('meals-rest', MEALS_REST);
+}
+
+function renderMeals(containerId, meals) {
+  const c = document.getElementById(containerId);
+  c.innerHTML = '';
+  meals.forEach((m, i) => {
+    if (m.type === 'gym') {
+      c.innerHTML += `<div class="gym-block"><div class="gym-block-icon">🏋️</div><div><div class="gym-block-title">${m.time} · ${m.title}</div><div class="gym-block-sub">${m.sub}</div></div></div>`;
+      return;
+    }
+    const id = containerId + '_m' + i;
+    const chipHTML = m.chip ? `<div class="highlight-chip">${m.chip}</div>` : '';
+    const foodsHTML = m.foods.map(f => `<div class="food-row"><span>${f.name}</span><div class="food-macros">${f.macros}</div></div>`).join('');
+    const noteHTML = m.note ? `<div class="food-note" style="font-size:11px;color:var(--text-dim);padding:8px 16px 10px;line-height:1.5;">${m.note}</div>` : '';
+
+    c.innerHTML += `
+      <div class="card" id="${id}">
+        <div class="card-header" onclick="toggleCard(this)">
+          <div class="meal-time-label">${m.time}</div>
+          <div class="meal-name">${m.name}</div>
+          <div class="meal-cal">${m.cal}</div>
+          <div class="chevron">▼</div>
+        </div>
+        <div class="card-body">
+          ${chipHTML}
+          ${foodsHTML}
+          ${noteHTML}
+        </div>
+      </div>`;
+  });
+}
+
+function showNutr(type, el) {
+  document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('nutr-training').style.display = type === 'training' ? 'block' : 'none';
+  document.getElementById('nutr-rest').style.display = type === 'rest' ? 'block' : 'none';
+}
+
+// ══════════════════════════════════════════════
+// PROGRESS
+// ══════════════════════════════════════════════
+let currentProgTab = 'body';
+let selectedLift = null;
+let bwChart = null, liftChart = null;
+
+function showProgTab(tab, el) {
+  currentProgTab = tab;
+  document.querySelectorAll('.prog-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('prog-body').style.display = tab === 'body' ? 'block' : 'none';
+  document.getElementById('prog-lifts').style.display = tab === 'lifts' ? 'block' : 'none';
+  document.getElementById('prog-prs').style.display = tab === 'prs' ? 'block' : 'none';
+  refreshProgress();
+}
+
+function refreshProgress() {
+  if (currentProgTab === 'body') renderBWChart();
+  if (currentProgTab === 'lifts') renderLiftProgress();
+  if (currentProgTab === 'prs') renderPRs();
+}
+
+function logBodyweight() {
+  const input = document.getElementById('bw-input');
+  const val = parseFloat(input.value);
+  if (!val || val < 50 || val > 400) { showToast('Enter a valid weight'); return; }
+  const log = load('bw_log', []);
+  log.push({ weight: val, date: shortDate(), ts: Date.now() });
+  save('bw_log', log);
+  input.value = '';
+  renderBWChart();
+  showToast('✓ Weight logged: ' + val + ' lbs');
+}
+
+function renderBWChart() {
+  const log = load('bw_log', []);
+  renderBWHistTable(log);
+
+  const canvas = document.getElementById('bw-chart');
+  const ctx = canvas.getContext('2d');
+
+  if (bwChart) { bwChart.destroy(); bwChart = null; }
+
+  if (log.length < 2) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#555';
+    ctx.font = '12px DM Sans';
+    ctx.textAlign = 'center';
+    ctx.fillText('Log at least 2 entries to see your trend', canvas.width / 2, 60);
+    return;
+  }
+
+  const labels = log.map(e => e.date);
+  const data = log.map(e => e.weight);
+  bwChart = drawLineChart(ctx, canvas, labels, data, '#d4a84b', '150 lbs baseline');
+}
+
+function renderBWHistTable(log) {
+  const tbody = document.getElementById('bw-hist-body');
+  if (!log.length) { tbody.innerHTML = `<tr><td colspan="4" class="hist-empty">No entries yet.</td></tr>`; return; }
+  tbody.innerHTML = [...log].reverse().map((e, i, arr) => {
+    const prev = arr[i + 1];
+    const change = prev ? (e.weight - prev.weight).toFixed(1) : '—';
+    const changeClass = change !== '—' ? (parseFloat(change) < 0 ? 'stat-down' : 'stat-up') : '';
+    const changeStr = change !== '—' ? (parseFloat(change) > 0 ? '+' + change : change) + ' lbs' : '—';
+    return `<tr>
+      <td>${e.date}</td>
+      <td style="color:var(--gold);font-family:'DM Mono',monospace;">${e.weight}</td>
+      <td class="${changeClass}" style="font-family:'DM Mono',monospace;font-size:11px;">${changeStr}</td>
+      <td><span class="wl-hist-del" onclick="deleteBW(${e.ts})">✕</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function deleteBW(ts) {
+  const log = load('bw_log', []).filter(e => e.ts != ts);
+  save('bw_log', log);
+  renderBWChart();
+  showToast('Entry deleted');
+}
+
+function renderLiftProgress() {
+  // Build lift chips
+  const chipsEl = document.getElementById('lift-chips');
+  const allExercises = WORKOUTS.flatMap(w => w.sections.flatMap(s => s.exercises));
+  const withData = allExercises.filter(ex => load('ex_' + ex.id, []).length > 0);
+
+  if (!withData.length) {
+    chipsEl.innerHTML = '<div style="font-size:12px;color:var(--text-dim);">Log workouts first to see lift trends.</div>';
+    return;
+  }
+
+  chipsEl.innerHTML = withData.map(ex =>
+    `<div class="lift-chip ${selectedLift === ex.id ? 'active' : ''}" onclick="selectLift('${ex.id}','${ex.name}')">${ex.name.split(' ').slice(0,2).join(' ')}</div>`
+  ).join('');
+
+  if (!selectedLift && withData.length) selectLift(withData[0].id, withData[0].name);
+  else if (selectedLift) drawLiftChart();
+}
+
+function selectLift(id, name) {
+  selectedLift = id;
+  document.getElementById('lift-chart-title').textContent = name.toUpperCase();
+  document.getElementById('lift-hist-label').textContent = name + ' History';
+  document.querySelectorAll('.lift-chip').forEach(c => {
+    c.classList.toggle('active', c.textContent.trim() === name.split(' ').slice(0,2).join(' '));
+  });
+  drawLiftChart();
+}
+
+function drawLiftChart() {
+  if (!selectedLift) return;
+  const history = load('ex_' + selectedLift, []);
+  const canvas = document.getElementById('lift-chart');
+  const ctx = canvas.getContext('2d');
+
+  if (liftChart) { liftChart.destroy(); liftChart = null; }
+
+  // Lift history table
+  const tbody = document.getElementById('lift-hist-body');
+  const pr = getPR(selectedLift);
+  if (!history.length) {
+    tbody.innerHTML = `<tr><td colspan="5" class="hist-empty">No entries yet.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = [...history].reverse().map(h => `<tr>
+    <td>${h.date}</td>
+    <td style="font-size:11px;color:var(--text-mid);">${WORKOUTS.flatMap(w=>w.sections.flatMap(s=>s.exercises)).find(e=>e.id===selectedLift)?.name||''}</td>
+    <td style="color:var(--gold);font-family:'DM Mono',monospace;">${h.weight} lbs</td>
+    <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-dim);">${h.sets}×${h.reps}</td>
+    <td>${h.weight == pr ? '<span class="pr-badge">PR</span>' : ''}</td>
+  </tr>`).join('');
+
+  if (history.length < 2) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#555'; ctx.font = '12px DM Sans'; ctx.textAlign = 'center';
+    ctx.fillText('Log more sessions to see trend', canvas.width / 2, 60);
+    return;
+  }
+
+  const labels = history.map(e => e.date);
+  const data = history.map(e => e.weight);
+  liftChart = drawLineChart(ctx, canvas, labels, data, '#e74c3c', 'Weight (lbs)');
+}
+
+function renderPRs() {
+  const grid = document.getElementById('pr-grid');
+  const allExercises = WORKOUTS.flatMap(w => w.sections.flatMap(s => s.exercises));
+  const withPRs = allExercises.filter(ex => getPR(ex.id));
+
+  if (!withPRs.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-dim);font-size:13px;padding:20px;">No PRs yet. Start logging your lifts.</div>';
+    return;
+  }
+
+  grid.innerHTML = withPRs.map(ex => {
+    const pr = getPR(ex.id);
+    const hist = load('ex_' + ex.id, []);
+    const prEntry = hist.find(h => h.weight == pr);
+    return `<div class="stat-box">
+      <div class="stat-label">${ex.name.split(' ').slice(0,3).join(' ').toUpperCase()}</div>
+      <div class="stat-val">${pr}<span class="stat-unit"> lbs</span></div>
+      <div style="font-size:10px;color:var(--text-dim);margin-top:4px;font-family:'DM Mono',monospace;">${prEntry ? prEntry.sets+'×'+prEntry.reps+' · '+prEntry.date : ''}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+// CHART RENDERER (lightweight canvas)
+// ══════════════════════════════════════════════
+function drawLineChart(ctx, canvas, labels, data, color, label) {
+  const W = canvas.offsetWidth * window.devicePixelRatio;
+  const H = canvas.offsetHeight * window.devicePixelRatio;
+  canvas.width = W; canvas.height = H;
+
+  const pad = { t: 10, r: 10, b: 30, l: 45 };
+  const w = W - pad.l - pad.r;
+  const h = H - pad.t - pad.b;
+
+  ctx.clearRect(0, 0, W, H);
+
+  const min = Math.min(...data) - 5;
+  const max = Math.max(...data) + 5;
+  const range = max - min || 1;
+
+  const xStep = w / (data.length - 1 || 1);
+
+  // Grid lines
+  ctx.strokeStyle = '#272727';
+  ctx.lineWidth = 1;
+  [0, 0.25, 0.5, 0.75, 1].forEach(t => {
+    const y = pad.t + h - t * h;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, y);
+    ctx.lineTo(pad.l + w, y);
+    ctx.stroke();
+    ctx.fillStyle = '#555';
+    ctx.font = `${10 * window.devicePixelRatio}px DM Mono`;
+    ctx.textAlign = 'right';
+    ctx.fillText(Math.round(min + t * range), pad.l - 6, y + 4);
+  });
+
+  // Area fill
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t + h - ((data[0] - min) / range) * h);
+  data.forEach((v, i) => {
+    ctx.lineTo(pad.l + i * xStep, pad.t + h - ((v - min) / range) * h);
+  });
+  ctx.lineTo(pad.l + (data.length - 1) * xStep, pad.t + h);
+  ctx.lineTo(pad.l, pad.t + h);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + h);
+  grad.addColorStop(0, color + '44');
+  grad.addColorStop(1, color + '00');
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2 * window.devicePixelRatio;
+  ctx.lineJoin = 'round';
+  data.forEach((v, i) => {
+    const x = pad.l + i * xStep;
+    const y = pad.t + h - ((v - min) / range) * h;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Dots
+  data.forEach((v, i) => {
+    const x = pad.l + i * xStep;
+    const y = pad.t + h - ((v - min) / range) * h;
+    ctx.beginPath();
+    ctx.arc(x, y, 3 * window.devicePixelRatio, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  });
+
+  // X labels (show first, last, and a few in between)
+  ctx.fillStyle = '#555';
+  ctx.font = `${9 * window.devicePixelRatio}px DM Mono`;
+  ctx.textAlign = 'center';
+  const step = Math.max(1, Math.floor(data.length / 4));
+  for (let i = 0; i < data.length; i += step) {
+    ctx.fillText(labels[i], pad.l + i * xStep, pad.t + h + 18 * window.devicePixelRatio);
+  }
+  if ((data.length - 1) % step !== 0) {
+    ctx.fillText(labels[data.length - 1], pad.l + (data.length - 1) * xStep, pad.t + h + 18 * window.devicePixelRatio);
+  }
+
+  return { destroy: () => {} }; // lightweight "chart" object
+}
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ══════════════════════════════════════════════
+// UTILITIES
+// ══════════════════════════════════════════════
+function dateKey(d) {
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function shortDate() {
+  const d = new Date();
+  const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return m[d.getMonth()] + ' ' + d.getDate();
+}
+
+// ══════════════════════════════════════════════
+// SERVICE WORKER
+// ══════════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+updateHeader();
+buildToday();
+buildWorkoutCards();
+buildNutrition();
+setInterval(updateHeader, 60000);
+</script>
+</body>
+</html>
